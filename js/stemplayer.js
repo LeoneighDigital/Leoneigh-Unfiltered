@@ -1,22 +1,28 @@
 /* ============================================================
    STEM PLAYER
    ============================================================ */
+var activeStemPlayer = null;
+
 function StemPlayer(container, config) {
   this.el = container;
   this.config = config;
   this.ctx = null;
+  this.audio = null;
   this.playing = false;
   this.startCtxTime = 0;
   this.pausedElapsed = 0;
   this.rafId = null;
   this.nodes = [];
-  this.duration = config.duration;
+  this.duration = config.duration || 0;
   this._build();
 }
 
 StemPlayer.prototype._build = function () {
   var self = this;
   var cfg = this.config;
+  var mic = cfg.mic || 'Condenser Cardioid';
+  var iface = cfg.iface || 'Clean Gain Stage';
+
   this.el.innerHTML =
     '<div class="stem-main">' +
       '<button class="stem-play" aria-label="Play ' + cfg.title + '"><span class="icon-play"></span></button>' +
@@ -28,8 +34,8 @@ StemPlayer.prototype._build = function () {
       '<div class="stem-time">00:00 / ' + fmtTime(this.duration) + '</div>' +
     '</div>' +
     '<div class="stem-meta-row">' +
-      '<span>MIC: <span class="m-val">Condenser Cardioid</span></span>' +
-      '<span>INTERFACE: <span class="m-val">Clean Gain Stage</span></span>' +
+      '<span>MIC: <span class="m-val">' + mic + '</span></span>' +
+      '<span>INTERFACE: <span class="m-val">' + iface + '</span></span>' +
       '<span>KEY: <span class="m-val">' + cfg.key + '</span></span>' +
       '<span>RANGE: <span class="m-val">' + cfg.range + '</span></span>' +
       '<span>BPM: <span class="m-val">' + cfg.bpm + '</span></span>' +
@@ -43,6 +49,30 @@ StemPlayer.prototype._build = function () {
 
   this.playBtn.addEventListener('click', function () { self.toggle(); });
   this.scrubber.addEventListener('pointerdown', function (e) { self.seek(e); });
+
+  // File-backed tracks (e.g. TRACK 04)
+  if (cfg.src) {
+    this.audio = document.createElement('audio');
+    this.audio.src = cfg.src;
+    this.audio.preload = 'metadata';
+    this.audio.style.display = 'none';
+    this.el.appendChild(this.audio);
+
+    this.audio.addEventListener('loadedmetadata', function () {
+      if (self.audio && isFinite(self.audio.duration) && self.audio.duration > 0) {
+        self.duration = self.audio.duration;
+        self._renderProgress(self.audio.currentTime || 0);
+      }
+    });
+
+    this.audio.addEventListener('ended', function () {
+      self.playing = false;
+      if (self.rafId) { cancelAnimationFrame(self.rafId); self.rafId = null; }
+      self._renderIcon();
+      self._renderProgress(self.duration);
+      if (activeStemPlayer === self) activeStemPlayer = null;
+    });
+  }
 };
 
 StemPlayer.prototype._ensureCtx = function () {
@@ -51,6 +81,7 @@ StemPlayer.prototype._ensureCtx = function () {
 };
 
 StemPlayer.prototype._elapsed = function () {
+  if (this.audio) return this.audio.currentTime || 0;
   if (!this.ctx || !this.playing) return this.pausedElapsed;
   return this.ctx.currentTime - this.startCtxTime;
 };
@@ -60,6 +91,33 @@ StemPlayer.prototype.toggle = function () {
 };
 
 StemPlayer.prototype.play = function () {
+  // Exclusive playback: stop any other active stem
+  if (activeStemPlayer && activeStemPlayer !== this) {
+    try { activeStemPlayer.pause(); } catch (e) {}
+  }
+  activeStemPlayer = this;
+
+  // File-backed path
+  if (this.audio) {
+    var self = this;
+    if (this.audio.ended) {
+      try { this.audio.currentTime = 0; } catch (e) {}
+    }
+    var p = this.audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        self.playing = false;
+        self._renderIcon();
+        if (self.rafId) { cancelAnimationFrame(self.rafId); self.rafId = null; }
+      });
+    }
+    this.playing = true;
+    this._renderIcon();
+    this._tick();
+    return;
+  }
+
+  // Synth path (existing behavior)
   var ctx = this._ensureCtx();
   if (!ctx) return;
   var offset = this.pausedElapsed;
@@ -72,6 +130,15 @@ StemPlayer.prototype.play = function () {
 };
 
 StemPlayer.prototype.pause = function () {
+  if (this.audio) {
+    try { this.audio.pause(); } catch (e) {}
+    this.playing = false;
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+    this._renderIcon();
+    this._renderProgress(this.audio.currentTime || 0);
+    return;
+  }
+
   this.pausedElapsed = clamp(this._elapsed(), 0, this.duration);
   this.playing = false;
   this._stopNodes();
@@ -91,7 +158,7 @@ StemPlayer.prototype._stopNodes = function () {
 StemPlayer.prototype._schedule = function (offset, duration) {
   var ctx = this.ctx;
   var now = ctx.currentTime;
-  var notes = this.config.notes;
+  var notes = this.config.notes || [];
   var wave = this.config.wave || 'triangle';
   var filterFreq = this.config.filter || 1800;
   var self = this;
@@ -147,12 +214,14 @@ StemPlayer.prototype._tick = function () {
   var self = this;
   if (!this.playing) return;
   var t = this._elapsed();
-  if (t >= this.duration) {
+  if (this.duration > 0 && t >= this.duration) {
     this.pausedElapsed = 0;
     this.playing = false;
     this._stopNodes();
+    if (this.audio) { try { this.audio.currentTime = 0; } catch (e) {} }
     this._renderIcon();
     this._renderProgress(0);
+    if (activeStemPlayer === self) activeStemPlayer = null;
     return;
   }
   this._renderProgress(t);
@@ -160,7 +229,7 @@ StemPlayer.prototype._tick = function () {
 };
 
 StemPlayer.prototype._renderProgress = function (t) {
-  var pct = clamp(t / this.duration, 0, 1) * 100;
+  var pct = this.duration > 0 ? clamp(t / this.duration, 0, 1) * 100 : 0;
   this.fill.style.width = pct + '%';
   this.timeEl.textContent = fmtTime(t) + ' / ' + fmtTime(this.duration);
 };
@@ -171,9 +240,17 @@ StemPlayer.prototype._renderIcon = function () {
 };
 
 StemPlayer.prototype.seek = function (e) {
+  if (this.duration <= 0) return;
   var rect = this.scrubber.getBoundingClientRect();
   var pct = clamp((e.clientX - rect.left) / rect.width, 0, 1);
   var newTime = pct * this.duration;
+
+  if (this.audio) {
+    try { this.audio.currentTime = newTime; } catch (err) {}
+    this._renderProgress(newTime);
+    return;
+  }
+
   if (this.playing) {
     this._stopNodes();
     this._schedule(newTime, this.duration - newTime);
@@ -185,6 +262,12 @@ StemPlayer.prototype.seek = function (e) {
 };
 
 StemPlayer.prototype.destroy = function () {
+  if (this.audio) {
+    try { this.audio.pause(); } catch (e) {}
+    try { this.audio.removeAttribute('src'); this.audio.load(); } catch (e) {}
+    this.audio = null;
+  }
   this._stopNodes();
   if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+  if (activeStemPlayer === this) activeStemPlayer = null;
 };

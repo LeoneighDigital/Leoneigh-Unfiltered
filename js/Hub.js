@@ -72,74 +72,10 @@ function renderHub() {
       '</div>' +
     '</section>' +
 
-    // [03.5] VISUAL & SARTORIAL ARCHIVE (NEW)
+    // [03.5] VISUAL & SARTORIAL ARCHIVE (data-driven: ENTRY 001 + ENTRY 002)
     '<section class="section" id="visual-archive">' +
       '<div class="section-label">[03.5] // VISUAL & SARTORIAL ARCHIVE</div>' +
-      '<div class="section-heading">ENTRY 001 // CONTACT SHEET</div>' +
-      '<div class="section-sub">BATCH: 2026.01 // LOC: PRETORIA, ZA // FRAMES: 06 // GRADE: COOL SLATE ARCHIVE</div>' +
-      '<div class="archive-grid">' +
-        
-        // Frame 01
-        '<div class="archive-card" data-src="assets/archive/entry-001/01.jpeg" data-title="SARTORIAL // Optical & Silhouette Study 01">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/01.jpeg" alt="Optical & Silhouette Study 01" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 01</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">SARTORIAL // Optical & Silhouette Study 01</div>' +
-        '</div>' +
-
-        // Frame 02
-        '<div class="archive-card" data-src="assets/archive/entry-001/02.jpeg" data-title="MOVEMENT // Overhead Line & Kinetic Framing">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/02.jpeg" alt="Overhead Line & Kinetic Framing" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 02</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">MOVEMENT // Overhead Line & Kinetic Framing</div>' +
-        '</div>' +
-
-        // Frame 03
-        '<div class="archive-card" data-src="assets/archive/entry-001/03.jpeg" data-title="DIRECTION // Three-Quarter Profile & Texture">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/03.jpeg" alt="Three-Quarter Profile & Texture" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 03</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">DIRECTION // Three-Quarter Profile & Texture</div>' +
-        '</div>' +
-
-        // Frame 04
-        '<div class="archive-card" data-src="assets/archive/entry-001/04.jpeg" data-title="SARTORIAL // Optical & Off-Duty Study 02">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/04.jpeg" alt="Optical & Off-Duty Study 02" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 04</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">SARTORIAL // Optical & Off-Duty Study 02</div>' +
-        '</div>' +
-
-        // Frame 05
-        '<div class="archive-card" data-src="assets/archive/entry-001/05.jpeg" data-title="VOCAL LAB // Studio Mood & Direct Gaze">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/05.jpeg" alt="Studio Mood & Direct Gaze" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 05</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">VOCAL LAB // Studio Mood & Direct Gaze</div>' +
-        '</div>' +
-
-        // Frame 06
-        '<div class="archive-card" data-src="assets/archive/entry-001/06.jpeg" data-title="UNFILTERED // Candid Motion Outtake">' +
-          '<div class="archive-img-wrap">' +
-            '<img src="assets/archive/entry-001/06.jpeg" alt="Candid Motion Outtake" loading="lazy">' +
-            '<div class="archive-reticle tl"></div><div class="archive-reticle tr"></div><div class="archive-reticle bl"></div><div class="archive-reticle br"></div>' +
-            '<div class="archive-overlay"><span>FRM // 06</span><span>4:5 // RAW GRADE</span></div>' +
-          '</div>' +
-          '<div class="archive-caption">UNFILTERED // Candid Motion Outtake</div>' +
-        '</div>' +
-
-      '</div>' +
+      VISUAL_ENTRIES.map(buildArchiveEntryHTML).join('') +
       '<div class="archive-action">' +
         '<a href="#/visuals" class="btn">OPEN FULL VISUAL ARCHIVE <span class="arrow">&rarr;</span></a>' +
       '</div>' +
@@ -205,7 +141,7 @@ function renderHub() {
   });
   registerCleanup(function () { hero.destroy(); });
 
-  // Stem players
+  // Stem players (TRACK 01 - TRACK 04)
   var stemContainer = document.getElementById('hub-stems');
   TRACKS.forEach(function (cfg) {
     var el = document.createElement('div');
