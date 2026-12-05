@@ -89,7 +89,7 @@ var TRACKS = [
     bpm: 'Freeform',
     mic: 'Mobile / Handheld Dynamic',
     iface: 'BandLab Dry Gain',
-    duration: 0,
-    src: 'assets/audio/entry-002/track-001.wav'
+    duration: 15,
+    src: 'assets\audio\entry-002\Track 001.wav'
   }
 ];
