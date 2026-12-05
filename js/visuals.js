@@ -23,7 +23,7 @@ var VISUAL_ENTRIES = [
     id: '002',
     title: 'ENTRY 002 // CONTACT SHEET',
     meta: 'BATCH: 2026.12 // LOC: PRETORIA, ZA // FRAMES: 06 // GRADE: HIGH-CONTRAST MONO',
-    pathBase: 'assets/visuals/entry-002/',
+    pathBase: 'assets/archive/entry-002/',
     ext: '.jpeg',
     frames: [
       { id: '01', title: 'SARTORIAL // Optical & Headphone Study', cat: 'SARTORIAL' },
