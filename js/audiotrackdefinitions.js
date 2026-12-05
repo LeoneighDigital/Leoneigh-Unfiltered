@@ -80,5 +80,16 @@ var TRACKS = [
     filter: 1200,
     vibrato: { rate: 4.0, depth: 2.5 },
     notes: genHarmony()
+  },
+  {
+    id: 'TRACK 04',
+    title: 'Entry 002 // Day 01 Baseline Hum & Breath Study',
+    key: 'Natural / Unprocessed',
+    range: 'Baseline Register',
+    bpm: 'Freeform',
+    mic: 'Mobile / Handheld Dynamic',
+    iface: 'BandLab Dry Gain',
+    duration: 0,
+    src: 'assets/audio/entry-002/track-001.wav'
   }
 ];
